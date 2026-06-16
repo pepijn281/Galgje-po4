@@ -1,156 +1,69 @@
 import random
 
-WOORDEN = [
-    "python", "programmeren", "variabele", "functie", "algoritme",
-    "lijst", "woordenboek", "klasse", "object", "methode",
-    "lus", "conditie", "import", "module", "bibliotheek",
-    "string", "integer", "boolean", "tuple", "verzameling",
-    "rekursie", "iteratie", "foutafhandeling", "uitzondering", "bestand",
+# Lijst met woorden
+woorden = [
+    "informatica",
+    "informatiekunde",
+    "spelletje",
+    "aardigheidje",
+    "scholier",
+    "fotografie",
+    "waardebepaling",
+    "specialiteit",
+    "verzekering",
+    "universiteit",
+    "heesterperk"
 ]
 
-GALGJE = [
-    """
-  +---+
-  |   |
-      |
-      |
-      |
-      |
-=========
-""",
-    """
-  +---+
-  |   |
-  O   |
-      |
-      |
-      |
-=========
-""",
-    """
-  +---+
-  |   |
-  O   |
-  |   |
-      |
-      |
-=========
-""",
-    """
-  +---+
-  |   |
-  O   |
- /|   |
-      |
-      |
-=========
-""",
-    """
-  +---+
-  |   |
-  O   |
- /|\\  |
-      |
-      |
-=========
-""",
-    """
-  +---+
-  |   |
-  O   |
- /|\\  |
- /    |
-      |
-=========
-""",
-    """
-  +---+
-  |   |
-  O   |
- /|\\  |
- / \\  |
-      |
-=========
-""",
-]
+# Computer kiest een willekeurig woord
+woord = random.choice(woorden)
 
-MAX_FOUTEN = len(GALGJE) - 1
+# Aantal beurten
+beurten = 5
 
+# Hier bewaren we de goed geraden letters
+goede_letters = []
 
-def toon_status(woord, geraden, fouten, verkeerde_letters):
-    print(GALGJE[fouten])
-    print("Woord:", " ".join(letter if letter in geraden else "_" for letter in woord))
-    print(f"Verkeerde letters: {', '.join(sorted(verkeerde_letters))}")
-    print(f"Pogingen over: {MAX_FOUTEN - fouten}")
-    print()
+# Welkomstbericht
+print("Welkom bij Galgje!")
+print("Je hebt", beurten, "beurten.")
+print("Het woord heeft", len(woord), "letters.")
 
+# Zolang er nog beurten zijn
+while beurten > 0:
 
-def speel_ronde():
-    woord = random.choice(WOORDEN)
-    geraden = set()
-    verkeerde_letters = set()
-    fouten = 0
+    # Maak een lege tekst
+    woord_laten_zien = ""
 
-    print("\n" + "=" * 40)
-    print("         WELKOM BIJ GALGJE!")
-    print("=" * 40)
-    print(f"Het woord heeft {len(woord)} letters.\n")
-
-    while fouten < MAX_FOUTEN:
-        toon_status(woord, geraden, fouten, verkeerde_letters)
-
-        # Controleer of het woord al geraden is
-        if all(letter in geraden for letter in woord):
-            print(f"🎉 Gefeliciteerd! Je hebt het woord geraden: '{woord}'")
-            return True
-
-        # Invoer van speler
-        invoer = input("Raad een letter: ").strip().lower()
-
-        if len(invoer) != 1 or not invoer.isalpha():
-            print("Voer één letter in.\n")
-            continue
-
-        if invoer in geraden or invoer in verkeerde_letters:
-            print(f"Je hebt '{invoer}' al geprobeerd.\n")
-            continue
-
-        if invoer in woord:
-            geraden.add(invoer)
-            print(f"✓ Goed! '{invoer}' zit in het woord.\n")
+    # Laat geraden letters zien en de rest als -
+    for letter in woord:
+        if letter in goede_letters:
+            woord_laten_zien = woord_laten_zien + letter
         else:
-            verkeerde_letters.add(invoer)
-            fouten += 1
-            print(f"✗ Fout! '{invoer}' zit niet in het woord.\n")
+            woord_laten_zien = woord_laten_zien + "-"
 
-    # Speler heeft verloren
-    toon_status(woord, geraden, fouten, verkeerde_letters)
-    print(f"Je hebt verloren. Het woord was: '{woord}'")
-    return False
+    print()
+    print("Woord:", woord_laten_zien)
 
+    # Controleer of het hele woord geraden is
+    if woord_laten_zien == woord:
+        print("Gefeliciteerd! Je hebt gewonnen! :D")
+        break
 
-def main():
-    print("\n" + "=" * 40)
-    print("           G A L G J E")
-    print("    Python Programmeer Editie")
-    print("=" * 40)
+    # Vraag een letter aan de speler
+    keuze = input("Raad een letter: ")
 
-    speel_opnieuw = True
-    gewonnen = 0
-    gespeeld = 0
+    # Controleer of de letter in het woord zit
+    if keuze in woord:
+        print("Goed geraden!")
+        goede_letters.append(keuze)
+    else:
+        print("Fout geraden!")
+        beurten = beurten - 1
+        print("Nog", beurten, "beurten over.")
 
-    while speel_opnieuw:
-        resultaat = speel_ronde()
-        gespeeld += 1
-        if resultaat:
-            gewonnen += 1
-
-        print(f"\nScore: {gewonnen}/{gespeeld} gewonnen")
-        antwoord = input("\nNog een keer spelen? (j/n): ").strip().lower()
-        speel_opnieuw = antwoord in ("j", "ja", "y", "yes")
-
-    print("\nBedankt voor het spelen! Tot ziens!")
-
-
-if __name__ == "__main__":
-    main()
+# Als de speler geen beurten meer heeft
+if beurten == 0:
+    print()
+    print("Helaas, je beurten zijn op.")
+    print("Het woord was:", woord)
